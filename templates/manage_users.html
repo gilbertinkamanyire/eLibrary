@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1 style="font-family: var(--font-heading); margin-bottom: 40px; font-size: 2.5rem;">
+        <i class="fas fa-users-cog"></i> User Management
+    </h1>
+
+    <!-- Filter Tabs -->
+    <div
+        style="display: flex; gap: 15px; margin-bottom: 30px; border-bottom: 2px solid var(--glass-border); padding-bottom: 15px;">
+        <button class="filter-tab active" data-role="all">All Users ({{ users|length }})</button>
+        <button class="filter-tab" data-role="Student">Students</button>
+        <button class="filter-tab" data-role="Educator">Educators</button>
+        <button class="filter-tab" data-role="pending">Pending Approval</button>
+    </div>
+
+    <!-- Users Table -->
+    <div class="glass-card" style="padding: 30px; overflow-x: auto;">
+        <table class="data-table" style="width: 100%;">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="users-table-body">
+                {% for user in users %}
+                <tr class="user-row" data-role="{{ user.role }}" data-approved="{{ user.is_approved }}">
+                    <td>{{ user.id }}</td>
+                    <td><strong>{{ user.username }}</strong></td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <span class="category-badge">{{ user.role }}</span>
+                    </td>
+                    <td>
+                        {% if user.role == 'Educator' %}
+                        {% if user.is_approved %}
+                        <span style="color: #48bb78;"><i class="fas fa-check-circle"></i> Approved</span>
+                        {% else %}
+                        <span style="color: #f5a623;"><i class="fas fa-clock"></i> Pending</span>
+                        {% endif %}
+                        {% else %}
+                        <span style="color: var(--text-muted);">-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.date_created.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            {% if user.role == 'Educator' and not user.is_approved %}
+                            <form method="POST" action="{{ url_for('admin.approve_educator', user_id=user.id) }}"
+                                style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-primary" style="padding: 4px 12px;">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                            </form>
+                            {% elif user.role == 'Educator' and user.is_approved %}
+                            <form method="POST" action="{{ url_for('admin.revoke_educator', user_id=user.id) }}"
+                                style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-outline"
+                                    style="padding: 4px 12px; border-color: #f5a623; color: #f5a623;">
+                                    <i class="fas fa-times"></i> Revoke
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% if user.role != 'Admin' %}
+                            <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                                onsubmit="return confirm('Delete user {{ user.username }}?');" style="display: inline;">
+                                <button type="submit" class="btn btn-sm"
+                                    style="padding: 4px 12px; border: 1px solid #e74c3c; color: #fc8181;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const filterTabs = document.querySelectorAll('.filter-tab');
+        const userRows = document.querySelectorAll('.user-row');
+
+        filterTabs.forEach(tab => {
+            tab.addEventListener('click', function () {
+                // Update active tab
+                filterTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                const role = this.getAttribute('data-role');
+
+                // Filter rows
+                userRows.forEach(row => {
+                    if (role === 'all') {
+                        row.style.display = '';
+                    } else if (role === 'pending') {
+                        if (row.getAttribute('data-role') === 'Educator' && row.getAttribute('data-approved') === 'False') {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    } else {
+                        if (row.getAttribute('data-role') === role) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        });
+    });
+</script>
+
+<style>
+    .filter-tab {
+        padding: 10px 20px;
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-weight: 500;
+        transition: var(--transition);
+        border-bottom: 3px solid transparent;
+    }
+
+    .filter-tab:hover {
+        color: var(--text-light);
+    }
+
+    .filter-tab.active {
+        color: var(--primary-solid);
+        border-bottom-color: var(--primary-solid);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom: 30px;">
+        <a href="{{ url_for('profile.my_content') }}" class="btn btn-outline btn-sm">
+            <i class="fas fa-arrow-left"></i> Back to My Content
+        </a>
+    </div>
+
+    <div class="glass-card" style="padding: 40px; margin-bottom: 40px;">
+        <h1 style="font-family: var(--font-heading); font-size: 2.5rem; margin-bottom: 15px;">
+            {{ book.title }}
+        </h1>
+        <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 30px;">Detailed Analytics</p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div class="stat-box">
+                <i class="fas fa-eye fa-2x"></i>
+                <h2>{{ book.view_count }}</h2>
+                <p>Total Views</p>
+            </div>
+            <div class="stat-box">
+                <i class="fas fa-download fa-2x"></i>
+                <h2>{{ book.download_count }}</h2>
+                <p>Downloads</p>
+            </div>
+            <div class="stat-box">
+                <i class="fas fa-users fa-2x"></i>
+                <h2>{{ view_logs | map(attribute='user_id') | unique | list | length }}</h2>
+                <p>Unique Viewers</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Log -->
+    <div class="glass-card" style="padding: 30px;">
+        <h3 style="margin-bottom: 25px;"><i class="fas fa-history"></i> Activity Log</h3>
+        <div style="overflow-x: auto;">
+            <table class="data-table" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in view_logs[:50] %}
+                    <tr>
+                        <td>{{ log.viewer.username }}</td>
+                        <td>
+                            {% if log.action == 'download' %}
+                            <span style="color: #48bb78;"><i class="fas fa-download"></i> Downloaded</span>
+                            {% else %}
+                            <span style="color: #4facfe;"><i class="fas fa-eye"></i> Viewed</span>
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--text-muted);">{{ log.timestamp.strftime('%Y-%m-%d %I:%M %p') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                            No activity yet
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

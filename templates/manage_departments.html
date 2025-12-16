@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1 style="font-family: var(--font-heading); margin-bottom: 40px; font-size: 2.5rem;">
+        <i class="fas fa-layer-group"></i> Manage Departments
+    </h1>
+
+    <!-- Add Department Form -->
+    <div class="glass-card" style="padding: 40px; margin-bottom: 40px; max-width: 600px;">
+        <h3 style="margin-bottom: 25px;"><i class="fas fa-plus-circle"></i> Create New Department</h3>
+        <form method="POST" action="{{ url_for('department.create') }}">
+            <div class="form-group">
+                <label>Department Name</label>
+                <input type="text" name="name" required class="form-control" placeholder="e.g., Computer Science">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3" class="form-control"
+                    placeholder="Brief description of the department..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Department
+            </button>
+        </form>
+    </div>
+
+    <!-- Departments List -->
+    <div class="glass-card" style="padding: 30px;">
+        <h3 style="margin-bottom: 25px;"><i class="fas fa-list"></i> Existing Departments</h3>
+        <table class="data-table" style="width: 100%;">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Resources</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dept in departments %}
+                <tr>
+                    <td><strong>{{ dept.name }}</strong></td>
+                    <td>{{ dept.description[:50] }}...</td>
+                    <td style="text-align: center;">
+                        <span class="category-badge">{{ dept.books|length }}</span>
+                    </td>
+                    <td>
+                        {% if dept.books|length == 0 %}
+                        <form method="POST" action="{{ url_for('department.delete', dept_id=dept.id) }}"
+                            onsubmit="return confirm('Delete department {{ dept.name }}?');" style="display: inline;">
+                            <button type="submit" class="btn btn-sm"
+                                style="padding: 4px 12px; border: 1px solid #e74c3c; color: #fc8181;">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                        {% else %}
+                        <span style="color: var(--text-muted); font-size: 0.85rem;">
+                            <i class="fas fa-lock"></i> Has resources
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

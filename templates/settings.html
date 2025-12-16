@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin-top: 40px;">
+    <h1 style="font-family: var(--font-heading); margin-bottom: 40px; text-align: center;">
+        <i class="fas fa-cog"></i> Account Settings
+    </h1>
+
+    <div style="display: grid; gap: 30px;">
+        <!-- Change Username -->
+        <div class="glass-card" style="padding: 40px;">
+            <h2 style="margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-user"></i> Change Username
+            </h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">
+                Current username: <strong>{{ current_user.username }}</strong>
+            </p>
+            <form method="POST" action="{{ url_for('profile.change_username') }}">
+                <div class="form-group">
+                    <label>New Username</label>
+                    <input type="text" name="new_username" required class="form-control"
+                        placeholder="Enter new username">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" name="password" required class="form-control"
+                        placeholder="Enter your password to confirm">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Update Username
+                </button>
+            </form>
+        </div>
+
+        <!-- Change Password -->
+        <div class="glass-card" style="padding: 40px;">
+            <h2 style="margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-lock"></i> Change Password
+            </h2>
+            <form method="POST" action="{{ url_for('profile.change_password') }}">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" name="current_password" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" name="new_password" required class="form-control"
+                        placeholder="At least 6 characters">
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" name="confirm_password" required class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Update Password
+                </button>
+            </form>
+        </div>
+
+        <!-- Account Info -->
+        <div class="glass-card" style="padding: 40px;">
+            <h2 style="margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-info-circle"></i> Account Information
+            </h2>
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <td style="padding: 15px 0; font-weight: 600;">Email:</td>
+                    <td style="padding: 15px 0; color: var(--text-muted);">{{ current_user.email }}</td>
+                </tr>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <td style="padding: 15px 0; font-weight: 600;">Role:</td>
+                    <td style="padding: 15px 0;">
+                        <span class="category-badge">{{ current_user.role }}</span>
+                    </td>
+                </tr>
+                {% if current_user.role == 'Educator' %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <td style="padding: 15px 0; font-weight: 600;">Approval Status:</td>
+                    <td style="padding: 15px 0;">
+                        {% if current_user.is_approved %}
+                        <span style="color: #48bb78;"><i class="fas fa-check-circle"></i> Approved</span>
+                        {% else %}
+                        <span style="color: #f5a623;"><i class="fas fa-clock"></i> Pending Approval</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endif %}
+                <tr>
+                    <td style="padding: 15px 0; font-weight: 600;">Member Since:</td>
+                    <td style="padding: 15px 0; color: var(--text-muted);">{{ current_user.date_created.strftime('%B %d,
+                        %Y') }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

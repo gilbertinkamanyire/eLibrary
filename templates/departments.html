@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1 style="font-family: var(--font-heading); margin-bottom: 40px; font-size: 2.5rem;">
+        <i class="fas fa-layer-group"></i> Academic Departments
+    </h1>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px;">
+        {% for dept in departments %}
+        <a href="{{ url_for('department.view_department', dept_id=dept.id) }}" class="dept-card">
+            <div class="dept-icon">
+                <i class="fas fa-book-reader fa-3x"></i>
+            </div>
+            <h3>{{ dept.name }}</h3>
+            <p>{{ dept.description[:80] }}...</p>
+            <div class="dept-stats">
+                <span><i class="fas fa-file-alt"></i> {{ dept.books|length }} Resources</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if current_user.role == 'Admin' %}
+    <div style="margin-top: 60px; text-align: center;">
+        <a href="{{ url_for('department.manage') }}" class="btn btn-primary">
+            <i class="fas fa-cog"></i> Manage Departments
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .dept-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius);
+        padding: 40px 30px;
+        text-align: center;
+        transition: var(--transition);
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+    .dept-card:hover {
+        transform: translateY(-8px);
+        background: var(--bg-card-hover);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .dept-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(102, 126, 234, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        color: var(--primary-solid);
+    }
+
+    .dept-card h3 {
+        font-size: 1.4rem;
+        margin-bottom: 15px;
+    }
+
+    .dept-card p {
+        color: var(--text-muted);
+        margin-bottom: 20px;
+    }
+
+    .dept-stats {
+        color: var(--primary-solid);
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

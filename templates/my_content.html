@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1 style="font-family: var(--font-heading); margin-bottom: 40px; font-size: 2.5rem;">
+        <i class="fas fa-folder"></i> My Content Analytics
+    </h1>
+
+    <div class="book-grid">
+        {% for stat in book_stats %}
+        <div class="book-card">
+            <div class="book-cover">
+                <i class="fas fa-file-alt fa-2x"></i>
+            </div>
+            <h3>{{ stat.book.title }}</h3>
+            <p class="author">by {{ stat.book.author }}</p>
+            <span class="category-badge">{{ stat.book.department.name }}</span>
+
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <div
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: center; margin-bottom: 15px;">
+                    <div>
+                        <div style="font-size: 1.8rem; color: var(--primary-solid); font-weight: 700;">{{
+                            stat.total_views }}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Total Views</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 1.8rem; color: var(--primary-solid); font-weight: 700;">{{
+                            stat.unique_viewers }}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Unique Users</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('profile.book_analytics', book_id=stat.book.id) }}" class="btn btn-outline btn-sm"
+                    style="width: 100%; text-align: center;">
+                    <i class="fas fa-chart-line"></i> View Details
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="glass-card" style="grid-column: 1/-1; text-align: center; padding: 60px;">
+            <i class="fas fa-chart-bar fa-4x" style="color: var(--text-muted); margin-bottom: 20px;"></i>
+            <p style="color: var(--text-muted); font-size: 1.2rem;">No content uploaded yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

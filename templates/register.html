@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <h2>Create Your Account</h2>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">
+            Join our community and access unlimited educational resources
+        </p>
+        <form method="POST">
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Username</label>
+                <input type="text" name="username" required class="form-control" placeholder="Choose a username">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-envelope"></i> Email</label>
+                <input type="email" name="email" required class="form-control" placeholder="your.email@example.com">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" name="password" required class="form-control"
+                    placeholder="At least 6 characters">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-user-tag"></i> I am a...</label>
+                <select name="role" class="form-control">
+                    <option value="Student">Student</option>
+                    <option value="Educator">Educator (Requires Admin Approval)</option>
+                </select>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">
+                    <i class="fas fa-info-circle"></i> Students can download content. Educators can upload resources
+                    once approved by admin.
+                </p>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 16px;">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+        <p class="form-link">
+            Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

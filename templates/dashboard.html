@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1 style="font-family: var(--font-heading); margin-bottom: 40px; font-size: 2.5rem;">
+        <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+    </h1>
+
+    <div class="dashboard-grid">
+        <!-- Upload Form -->
+        <div class="dashboard-section">
+            <h3><i class="fas fa-cloud-upload-alt"></i> Upload New Book</h3>
+            <form action="{{ url_for('admin.upload_book') }}" method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <input type="text" name="author" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category" required class="form-control">
+                        <option value="Science">Science</option>
+                        <option value="Math">Math</option>
+                        <option value="Literature">Literature</option>
+                        <option value="History">History</option>
+                        <option value="Technology">Technology</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" rows="3" class="form-control"
+                        placeholder="Brief description of the book"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Book File (PDF)</label>
+                    <input type="file" name="file" required accept=".pdf" class="form-control" style="padding: 10px;">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-upload"></i> Upload Book
+                </button>
+            </form>
+        </div>
+
+        <!-- Book List -->
+        <div class="dashboard-section">
+            <h3><i class="fas fa-books"></i> Manage Library Content</h3>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Upload Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                        <tr>
+                            <td>{{ book.id }}</td>
+                            <td>{{ book.title }}</td>
+                            <td>{{ book.author }}</td>
+                            <td><span class="category-badge">{{ book.category }}</span></td>
+                            <td>{{ book.upload_date.strftime('%Y-%m-%d') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                No books uploaded yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
